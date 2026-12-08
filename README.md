@@ -1,79 +1,106 @@
-# Churn Detection API
+# Customer Churn Prediction - Machine Learning Project
 
-A FastAPI project that predicts whether a bank customer is likely to leave using trained Random Forest and XGBoost models.
+A supervised machine learning project that predicts whether a bank customer is likely to leave the bank. The project compares a Random Forest classifier with an XGBoost classifier and serves both trained models through a FastAPI application.
 
-## Features
+## Models
 
-- REST API built with FastAPI
-- Two prediction endpoints:
-  - `/predict/forest` - Random Forest model
-  - `/predict/xgb` - XGBoost model
-- API key authentication
-- Interactive API documentation at `/docs`
-- Saved preprocessing pipeline and machine learning models
+- Random Forest
+- XGBoost
+- Preprocessing pipeline for handling and transforming customer features
+
+The API accepts customer details, preprocesses the input, and returns a binary prediction:
+
+- `0` = Customer is likely to remain
+- `1` = Customer is likely to churn
+
+## Dataset
+
+The project uses `data/churn-data.csv`, which contains customer information such as credit score, geography, gender, age, tenure, account balance, number of products, credit card status, membership status, and estimated salary.
+
+The model training, evaluation, and comparison steps are available in `notebooks/notebook.ipynb`.
 
 ## Project Structure
 
 ```text
 .
-|-- main.py                 # FastAPI application and routes
-|-- requirements.txt        # Python dependencies
-|-- data/                   # Training data
-|-- models/                 # Saved preprocessor and trained models
-|-- notebooks/              # Model training notebook
-|-- utils/
-|   |-- config.py           # Environment variables and model loading
-|   |-- CustomerData.py     # Prediction input schema
-|   `-- inference.py        # Prediction logic
-`-- README.md
+├── data/
+│   └── churn-data.csv
+├── models/
+│   ├── preprocessor.pkl
+│   ├── forest_tuned.pkl
+│   └── xgb-tuned.pkl
+├── notebooks/
+│   └── notebook.ipynb
+├── utils/
+│   ├── config.py
+│   ├── CustomerData.py
+│   └── inference.py
+├── main.py
+├── requirements.txt
+└── README.md
 ```
 
 ## Requirements
 
 - Python 3.9 or newer
-- A virtual environment is recommended
+- pip
 
-## Setup
+## Installation
 
-1. Create and activate a virtual environment:
+1. Clone the repository:
+
+```powershell
+git clone https://github.com/mhamedhassan-hub/Machine-Learning-Churn-Prediction.git
+cd Machine-Learning-Churn-Prediction
+```
+
+2. Create a virtual environment:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 ```
 
-2. Install the dependencies:
+3. Install dependencies:
 
 ```powershell
 pip install -r requirements.txt
 ```
 
-3. Create a `.env` file in the project root:
+4. Create a `.env` file in the project root:
 
 ```env
 APP_NAME=Churn-Detection
 VERSION=1.0
-SECRET_KEY_TOKEN=your-secret-api-key
+SECRET_KEY_TOKEN=replace-with-a-secure-api-key
 ```
 
-4. Start the API:
+## Run the API
 
 ```powershell
 uvicorn main:app --reload
 ```
 
-Open `http://127.0.0.1:8000/docs` to test the endpoints from the browser.
+Open the interactive Swagger documentation at:
 
-## API Usage
+```text
+http://127.0.0.1:8000/docs
+```
 
-Both prediction endpoints require an `X-API-Key` header and accept the same JSON body.
+## API Endpoints
 
-Example request:
+| Method | Endpoint | Model | Authentication |
+|---|---|---|---|
+| `GET` | `/` | Health check | None |
+| `POST` | `/predict/forest` | Random Forest | `X-API-Key` |
+| `POST` | `/predict/xgb` | XGBoost | `X-API-Key` |
+
+## Example Request
 
 ```powershell
 curl.exe -X POST "http://127.0.0.1:8000/predict/forest" `
   -H "Content-Type: application/json" `
-  -H "X-API-Key: your-secret-api-key" `
+  -H "X-API-Key: replace-with-a-secure-api-key" `
   -d '{\"CreditScore\":600,\"Geography\":\"France\",\"Gender\":\"Male\",\"Age\":40,\"Tenure\":3,\"Balance\":60000,\"NumOfProducts\":2,\"HasCrCard\":1,\"IsActiveMember\":1,\"EstimatedSalary\":50000}'
 ```
 
@@ -85,4 +112,8 @@ Example response:
 }
 ```
 
-The prediction value is `1` for churn and `0` for no churn. Replace `/predict/forest` with `/predict/xgb` to use the XGBoost model.
+Use `/predict/xgb` instead of `/predict/forest` to generate a prediction with the XGBoost model.
+
+## Security
+
+Prediction endpoints require the `X-API-Key` header. Store the real key in `.env` and keep `.env` out of version control. Never commit API keys or passwords.
